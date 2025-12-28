@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, text
 from typing import List, Optional
 from datetime import date
 
@@ -58,6 +58,15 @@ def list_assignments(db: Session = Depends(get_db)):
 
 
 
+@app.get("/projects/search-json")
+def search_projects_in_json(
+    query: str = Query(..., description="Regex or substring to search in extra_info"),
+    db: Session = Depends(get_db)
+):
+
+    return db.query(models.Project).filter(
+        text(f"(extra_info::text) ~* :pattern")
+    ).params(pattern=query).all()
 
 
 @app.get("/projects/filter", response_model=List[schemas.Project])
@@ -108,6 +117,20 @@ def projects_with_employee_count(db: Session = Depends(get_db)):
         .all()
     )
     return result
+
+
+# list projects with pagination
+@app.get("/projects/paginated", response_model=List[schemas.Project])
+def paginated_projects(
+    page: int = Query(1, ge=1),          # page starts at 1
+    size: int = Query(20, ge=1, le=100), # items per page
+    db: Session = Depends(get_db)
+):
+    # calculate how many rows to skip
+    skip = (page - 1) * size
+
+    q = db.query(models.Project).offset(skip).limit(size)
+    return q.all()
 
 
 
