@@ -9,7 +9,8 @@ class Project(Base):
     id = Column(Integer, primary_key=True, index=True)
     project_name = Column(String, unique=True, index=True)
     deadline = Column(Date)
-    trud = Column(String)
+    trud = Column(Integer)
+
 
     assignments = relationship("Assignment", back_populates="project")
 

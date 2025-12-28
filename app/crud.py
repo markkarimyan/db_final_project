@@ -1,4 +1,8 @@
+import sqlalchemy as sa
+from datetime import date
 from sqlalchemy.orm import Session
+from sqlalchemy import and_
+from typing import List, Optional
 from . import models, schemas
 
 
@@ -17,6 +21,15 @@ def create_project(db: Session, project: schemas.ProjectCreate):
 
 def get_projects(db: Session):
     return db.query(models.Project).all()
+
+
+def filter_projects(db: Session, min_trud: int, before_date: Optional[date]):
+    query = db.query(models.Project).filter(models.Project.trud.cast(sa.Integer) > min_trud)
+
+    if before_date:
+        query = query.filter(models.Project.deadline < before_date)
+
+    return query.all()
 
 
 # ----- EMPLOYEE -----
